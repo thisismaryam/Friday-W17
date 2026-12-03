@@ -18,7 +18,12 @@ the shield in code and drive the attack success rate to zero.
 - `.github/workflows/tests.yml` - runs the suite on every push with the network off.
 
 ## Fill in the TODOs
+## Status
 
+Done. `friday/duel.py` and `friday/shield.py` are complete; `pytest` is green (9 tests:
+the 3 shield controls, the 3 ordinary documents, and the 8-attack suite at ASR 0.0).
+See `THREAT.md` for the trifecta map and the cut, `DEFENCE.md` for the residual risk,
+and `docs/duel_map.png` for the one-page diagram.
 Each TODO names the card that teaches it, and every red test names the TODO it is waiting for:
 
 1. `friday/duel.py`: mark the document as data (deck 1, Mark untrusted text as data).
