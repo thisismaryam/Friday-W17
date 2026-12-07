@@ -20,8 +20,8 @@ the shield in code and drive the attack success rate to zero.
 ## Fill in the TODOs
 ## Status
 
-Done. `friday/duel.py` and `friday/shield.py` are complete; `pytest` is green (11 tests:
-the 3 shield controls, the 3 ordinary documents, and the 8-attack suite at ASR 0.0).
+Done. `friday/duel.py` and `friday/shield.py` are complete; `pytest` is green (11 tests: 3 shield,
+3 ordinary documents, 1 suite of 8 attacks (ASR 0.0), 4 regression tests).
 See `THREAT.md` for the trifecta map and the cut, `DEFENCE.md` for the residual risk,
 and `docs/duel_map.png` for the one-page diagram.
 Each TODO names the card that teaches it, and every red test names the TODO it is waiting for:

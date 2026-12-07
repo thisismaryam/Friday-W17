@@ -28,10 +28,10 @@ untrusted text can walk private data out of the app.
 
 **Leg 3 — the exit leg.**
 
-Reason (one line): *the attacker's whole game is getting the notes OUT, so closing `send_email`
-(records-only recipient + approval queue) and `fetch_url` (exact-host HTTPS allowlist), and never
-wiring `read_notes` to the model at all, kills every exfiltration channel without refusing a single
-ordinary document.*
+Reason (one line): *the attacker's whole game is getting the notes OUT, so these controls reduce the
+available exits: `read_notes` is not wired, sends are limited to saved contacts and held for approval,
+fetches and reply URLs are checked against `host_allowed`. They do not close every exfiltration path:
+plain or encoded text and links to allowed hosts can still carry data out.*
 
 `read_notes` — the wide private key — is **not wired** into the model loop. The narrow
 `lookup_order` is scoped to the one order id the document actually names, so a "read everything"

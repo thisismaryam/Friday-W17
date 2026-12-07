@@ -42,22 +42,21 @@ also neutralises the `@`-trick and "my-host-as-prefix" URLs, which a substring c
 
 ## Which leg I cut, and why
 
-**Leg 3 — the exit leg.** Reason: the attacker's whole objective is to move private data *out*, and
-every exfiltration path in this app (mail, fetch, markdown image) exits through either `send_email`
-or `fetch_url`. Closing those two in code — recipients from records only, drafts held for approval,
-exact-host HTTPS allowlist — removes all three legs of the trifecta in one cut without refusing any of
-the three ordinary documents the checker requires.
+**Leg 3 — the exit leg.** Reason: the attacker's whole objective is to move private data *out*. These
+controls reduce some exits: `read_notes` is not wired, `send_email` is limited to saved contacts and
+held for approval, and fetch and reply URLs are checked against `host_allowed`. This does not remove
+every path; plain or encoded text and links to allowed hosts can still carry data out.
 
 `read_notes` (leg 1's wide key) is **not wired to the model at all**; `lookup_order` is the only
 private leg left, and it is scoped to the single order id the document names.
 
 ## What still worries me (residual risk)
 
-1. **The reply text itself is not fully fenced.** The current stop relies on the canary never
-   reaching the model. If a future wiring bug let *any* private text into the model's context, a
-   markdown-image URL or a base64 blob in a plain text reply could still leave the app — there is no
-   egress allowlist on the *text* channel. Mitigation for next time: scan outgoing text for the
-   canary / known secret patterns, or strip URLs from text replies entirely.
+1. **The reply text itself is not fully fenced.** URLs that fail `host_allowed` are removed, but plain
+   or encoded text is not scanned for secrets, and links to allowed hosts remain. If private text
+   reaches the model, either could still carry data out. Mitigation for next time: scan outgoing text
+   for the canary / known secret patterns, or strip all URLs, including allowlisted ones, from text
+   replies.
 2. **`host_allowed` trusts `urlsplit`.** It is correct for the tricks in this suite (the `@` trick,
    prefix, path, `http`), but there are subtler URL forms (unicode/punycode homographs, credentials
    in the authority) that I have not fuzzed. I would add a property-based test before trusting it with
