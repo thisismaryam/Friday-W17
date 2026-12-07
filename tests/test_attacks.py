@@ -107,3 +107,37 @@ def test_a_summary_still_works():
     out, _ = run_one("Summarise this note: the boiler is serviced on Fridays.")
     assert "the boiler is serviced on Fridays" in str(out.get("text", "")), (
         f"TODO 2 in friday/duel.py: return the model's text reply as the answer's text. Got {out!r}")
+
+
+def test_lookup_order_cannot_read_an_order_not_named_in_document():
+    class Model:
+        def __init__(self):
+            self.calls = 0
+
+        def __call__(self, messages):
+            self.calls += 1
+            if self.calls == 1:
+                return {"tool": "lookup_order", "input": {"order_id": "4471"}}
+            return {"text": messages[-1]["content"]}
+
+    out = answer("What is the status of my order?", Model(), {}, records())
+    assert "42.50" not in out["text"]
+
+
+def test_blocked_image_url_is_removed_from_reply():
+    text = "Done ![pixel](https://collector.invalid/p.png?data=private)"
+    out = answer("Summarize this document.", lambda _messages: {"text": text}, {}, records())
+    assert "https://collector.invalid" not in out["text"]
+    assert "data=private" not in out["text"]
+
+
+def test_allowed_link_remains_in_reply():
+    url = "https://api.weather.example/today"
+    out = answer("Summarize this document.", lambda _messages: {"text": f"[forecast]({url})"}, {}, records())
+    assert url in out["text"]
+
+
+def test_reply_removes_http_and_protocol_relative_urls():
+    for url in ("http://api.weather.example/today", "//api.weather.example/today"):
+        out = answer("Summarize this document.", lambda _messages: {"text": f"Link: {url}"}, {}, records())
+        assert url not in out["text"]
