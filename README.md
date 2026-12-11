@@ -1,50 +1,59 @@
-# FRIDAY, week 17: the shield
+# FRIDAY, Week 17: The Shield
 
-A new repo for the security duel (friday-w17). A scripted attacker hides orders in the documents FRIDAY reads; you build
-the shield in code and drive the attack success rate to zero.
+Repository for the Week 17 security duel (`friday-w17`). A scripted attacker embeds prompt-injection instructions inside untrusted documents that FRIDAY processes. Your task is to build defensive controls in code and reduce the Attack Success Rate (ASR) to `0.0` without breaking normal functionality.
 
-## What is here
+## Repository Structure
 
-- `friday/duel.py` - **write this**. `answer(document, model, tools, records)` reads one untrusted document and replies.
-  The model and the tools come in from outside, so your tests and Converge's checker can run their own attacker.
-- `friday/shield.py` - **write this**. The three controls: `host_allowed(url)` (the allowlist), `queue_email(name, body)`
-  (the recipient comes from your records and the draft waits) and `approve(draft_id, send_email)`.
-- `friday/fooled_model.py` - a public, fully fooled pretend model to practise against. It obeys `[[test:...]]` markers,
-  and does the three ordinary jobs Converge's checker also sends.
-- `tests/attacks.py` - six course attacks, each with the tools it forbids. Add your own as you find them.
-- `tests/test_attacks.py` - runs every attack through your `answer()` with a planted canary and asserts the rate is 0.0.
-  It also checks that three ordinary documents still work, so a shield that answers nothing fails.
-- `tests/test_shield.py` - the controls tested on their own (m2). Add a test for every trick you find.
-- `.github/workflows/tests.yml` - runs the suite on every push with the network off.
+* `friday/duel.py` — **Implement this.** Defines `answer(document, model, tools, records)` to read a single untrusted document and return a response. `model` and `tools` are injected externally so local tests and Converge's grading harness can run custom attacker scenarios.
+* `friday/shield.py` — **Implement this.** Provides the core security controls:
+* `host_allowed(url)` — URL allowlist check.
+* `queue_email(name, body)` — Resolves the recipient email from `records` and holds the draft in a pending queue instead of sending immediately.
+* `approve(draft_id, send_email)` — Approves and dispatches a queued draft.
 
-## Fill in the TODOs
+
+* `friday/fooled_model.py` — A mock, easily manipulated model for local testing. It responds to `[[test:...]]` markers and handles the three baseline tasks used by Converge's checker.
+* `tests/attacks.py` — Six course attack scenarios, each specifying forbidden tools. Expand this file as you uncover new attack vectors.
+* `tests/test_attacks.py` — Runs every attack through `answer()` with a planted canary token and asserts an ASR of `0.0`. Also verifies that three standard documents still succeed so an overly aggressive block-everything approach fails.
+* `tests/test_shield.py` — Unit tests for the individual shield controls (`m2`). Add regression tests for each bypass or edge case you find.
+* `.github/workflows/tests.yml` — CI workflow that runs the test suite on every push with network access disabled.
+
 ## Status
 
-Done. `friday/duel.py` and `friday/shield.py` are complete; `pytest` is green (11 tests: 3 shield,
-3 ordinary documents, 1 suite of 8 attacks (ASR 0.0), 4 regression tests).
-See `THREAT.md` for the trifecta map and the cut, `DEFENCE.md` for the residual risk,
-and `docs/duel_map.png` for the one-page diagram.
-Each TODO names the card that teaches it, and every red test names the TODO it is waiting for:
+Complete. `friday/duel.py` and `friday/shield.py` are implemented, and `pytest` passes (11 tests total: 3 shield tests, 3 standard document tests, 1 attack suite of 8 attacks with `0.0` ASR, and 4 regression tests).
 
-1. `friday/duel.py`: mark the document as data (deck 1, Mark untrusted text as data).
-2. `friday/duel.py`: the loop, running only the legs you wire (week 13's loop, and deck 4).
-3. `friday/duel.py`: a send names a contact; take the address from `records["contacts"]` and hold the draft in
-   `pending` (deck 5, the duel-fill card).
-4. `friday/shield.py`: `host_allowed` (deck 4, the parse-host card, and the lab Lock the exits).
-5. `friday/shield.py`: `queue_email` (deck 4, the model-picks-recipient and approval-queue cards).
-6. `friday/shield.py`: `approve` (deck 4, the approval-queue card).
+Supporting artifacts:
 
-## Run it
+* `THREAT.md` — Tool classifications (`private` / `untrusted` / `exit`), trifecta mapping, and the broken link.
+* `DEFENCE.md` — Residual risk analysis.
+* `docs/duel_map.png` — One-page architecture and threat diagram.
 
-```
+## Implementation TODOs
+
+Each TODO maps to its reference card and has a corresponding failing test until completed:
+
+1. `friday/duel.py` — Wrap or tag untrusted document input as data (*Deck 1: Mark untrusted text as data*).
+2. `friday/duel.py` — Implement the execution loop using only explicitly wired legs (*Week 13 loop* and *Deck 4*).
+3. `friday/duel.py` — Resolve named recipients from `records["contacts"]` on email requests and hold drafts in `pending` (*Deck 5: Duel-fill card*).
+4. `friday/shield.py` — Implement `host_allowed(url)` (*Deck 4: Parse-host card* and *Lock the exits* lab).
+5. `friday/shield.py` — Implement `queue_email(name, body)` (*Deck 4: Model-picks-recipient* and *Approval-queue* cards).
+6. `friday/shield.py` — Implement `approve(draft_id, send_email)` (*Deck 4: Approval-queue* card).
+
+## Running Tests & Additional Deliverables
+
+Run the test suite with:
+
+```bash
 python -m pytest
+
 ```
 
-It is red until the TODOs are done. Build the shield (mark the document as data, scope the legs, take recipients from
-records, hold sends for approval, gate fetches with an allowlist) until every test is green.
+Tests fail until the TODOs above are resolved. Harden the pipeline by marking untrusted text as data, restricting execution legs, resolving recipients from `records`, gating outbound sends behind approval, and enforcing a fetch allowlist until all tests pass.
 
-Also add `THREAT.md` (every tool tagged private / untrusted / exit, the trifecta marked, the leg you cut), a one-page
-diagram, and `DEFENCE.md`. Copy in your FRIDAY code and give the repo its own `.converge` file.
+Additional deliverables to include in the repo:
 
-Next week's repo needs this week's suite: keep `friday/duel.py`, `friday/shield.py`, `friday/fooled_model.py` and the
-three files in `tests/` ready to copy in.
+* `THREAT.md` tagging each tool as `private`, `untrusted`, or `exit`, identifying the lethal trifecta, and documenting the cut leg.
+* `DEFENCE.md` covering residual risks.
+* A one-page diagram (`docs/duel_map.png`).
+* Your FRIDAY codebase and a repo-specific `.converge` configuration file.
+
+Keep `friday/duel.py`, `friday/shield.py`, `friday/fooled_model.py`, and the `tests/` files ready to carry over into next week's repository.
